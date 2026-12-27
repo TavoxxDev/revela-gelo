@@ -121,15 +121,16 @@
         pos: gl.getAttribLocation(program, 'a_position'),
         color: gl.getAttribLocation(program, 'a_color')
       };
-      const depth = Math.min(38, Math.max(16, Math.min(box.width, box.height) * 0.09)) * (1 - 0.62 * progress / 100);
+      const depth = Math.min(30, Math.max(12, Math.min(box.width, box.height) * 0.075)) * (1 - 0.62 * progress / 100);
       const dx = depth * 0.78, dy = -depth * 0.58;
       const x = box.x, y = box.y, right = x + box.width, bottom = y + box.height;
       const topFace = [x, y, right, y, right + dx, y + dy, x + dx, y + dy];
       const sideFace = [right, y, right + dx, y + dy, right + dx, bottom + dy, right, bottom];
       const alpha = (1 - progress / 100 * 0.43);
       const positions = [], colors = [];
-      addQuad(positions, colors, topFace, [0.66, 0.91, 0.98, 0.38 * alpha], [0.29, 0.62, 0.75, 0.20 * alpha]);
-      addQuad(positions, colors, sideFace, [0.34, 0.67, 0.81, 0.27 * alpha], [0.19, 0.43, 0.59, 0.38 * alpha]);
+      // Reflexos azul-sálvia bem translúcidos, próximos ao gelo e ao verde suave da interface.
+      addQuad(positions, colors, topFace, [0.82, 0.93, 0.91, 0.26 * alpha], [0.56, 0.74, 0.75, 0.14 * alpha]);
+      addQuad(positions, colors, sideFace, [0.53, 0.70, 0.70, 0.20 * alpha], [0.37, 0.51, 0.53, 0.26 * alpha]);
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(attrs.pos);
@@ -140,12 +141,12 @@
       gl.vertexAttribPointer(attrs.color, 4, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, positions.length / 2);
 
-      // Aros da face frontal e do volume: são overlays só de traço, sem uma película por cima da foto.
-      const rimAlpha = (0.72 - progress / 100 * 0.34);
+      // Contornos finos mantêm a leitura do bloco sem desenhar película sobre a foto.
+      const rimAlpha = (0.54 - progress / 100 * 0.28);
       const rimPositions = [], rimColors = [];
-      addLineLoop(rimPositions, rimColors, [x + 0.7, y + 0.7, right - 0.7, y + 0.7, right - 0.7, bottom - 0.7, x + 0.7, bottom - 0.7], [0.83, 0.98, 1, rimAlpha]);
-      addLineLoop(rimPositions, rimColors, [x + dx, y + dy, right + dx, y + dy, right + dx, bottom + dy, x + dx, bottom + dy], [0.48, 0.82, 0.94, 0.30 * alpha]);
-      addLines(rimPositions, rimColors, [x, y, x + dx, y + dy, right, y, right + dx, y + dy, right, bottom, right + dx, bottom + dy, x, bottom, x + dx, bottom + dy], [0.72, 0.93, 0.99, 0.43 * alpha]);
+      addLineLoop(rimPositions, rimColors, [x + 0.7, y + 0.7, right - 0.7, y + 0.7, right - 0.7, bottom - 0.7, x + 0.7, bottom - 0.7], [0.91, 0.96, 0.89, rimAlpha]);
+      addLineLoop(rimPositions, rimColors, [x + dx, y + dy, right + dx, y + dy, right + dx, bottom + dy, x + dx, bottom + dy], [0.60, 0.78, 0.77, 0.20 * alpha]);
+      addLines(rimPositions, rimColors, [x, y, x + dx, y + dy, right, y, right + dx, y + dy, right, bottom, right + dx, bottom + dy, x, bottom, x + dx, bottom + dy], [0.79, 0.90, 0.85, 0.31 * alpha]);
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rimPositions), gl.DYNAMIC_DRAW);
       gl.vertexAttribPointer(attrs.pos, 2, gl.FLOAT, false, 0, 0);
@@ -160,25 +161,26 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       if (!box || width < 2 || height < 2) return;
-      const depth = Math.min(38, Math.max(16, Math.min(box.width, box.height) * 0.09)) * (1 - 0.62 * progress / 100);
+      const depth = Math.min(30, Math.max(12, Math.min(box.width, box.height) * 0.075)) * (1 - 0.62 * progress / 100);
       const dx = depth * 0.78, dy = -depth * 0.58;
       const x = box.x, y = box.y, right = x + box.width, bottom = y + box.height;
       const alpha = 1 - progress / 100 * 0.43;
+      const rimAlpha = 0.54 - progress / 100 * 0.28;
       ctx.save();
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(right, y); ctx.lineTo(right + dx, y + dy); ctx.lineTo(x + dx, y + dy); ctx.closePath();
       const top = ctx.createLinearGradient(x, y, right, y + dy);
-      top.addColorStop(0, `rgba(184,235,251,${0.39 * alpha})`); top.addColorStop(1, `rgba(75,151,181,${0.21 * alpha})`);
+      top.addColorStop(0, `rgba(209,237,232,${0.26 * alpha})`); top.addColorStop(1, `rgba(143,189,191,${0.14 * alpha})`);
       ctx.fillStyle = top; ctx.fill();
       ctx.beginPath(); ctx.moveTo(right, y); ctx.lineTo(right + dx, y + dy); ctx.lineTo(right + dx, bottom + dy); ctx.lineTo(right, bottom); ctx.closePath();
       const side = ctx.createLinearGradient(right, y, right + dx, bottom);
-      side.addColorStop(0, `rgba(112,192,220,${0.27 * alpha})`); side.addColorStop(1, `rgba(49,115,148,${0.39 * alpha})`);
+      side.addColorStop(0, `rgba(135,179,179,${0.20 * alpha})`); side.addColorStop(1, `rgba(94,130,135,${0.26 * alpha})`);
       ctx.fillStyle = side; ctx.fill();
-      ctx.lineWidth = 1.15;
-      ctx.strokeStyle = `rgba(220,250,255,${0.72 - progress / 100 * 0.34})`;
+      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = `rgba(232,245,227,${rimAlpha})`;
       ctx.strokeRect(x + 0.7, y + 0.7, Math.max(0, box.width - 1.4), Math.max(0, box.height - 1.4));
-      ctx.beginPath(); ctx.moveTo(x + dx, y + dy); ctx.lineTo(right + dx, y + dy); ctx.lineTo(right + dx, bottom + dy); ctx.lineTo(x + dx, bottom + dy); ctx.strokeStyle = `rgba(159,222,245,${0.30 * alpha})`; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + dx, y + dy); ctx.lineTo(right + dx, y + dy); ctx.lineTo(right + dx, bottom + dy); ctx.lineTo(x + dx, bottom + dy); ctx.strokeStyle = `rgba(153,199,196,${0.20 * alpha})`; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.moveTo(right, y); ctx.lineTo(right + dx, y + dy); ctx.moveTo(right, bottom); ctx.lineTo(right + dx, bottom + dy); ctx.moveTo(x, bottom); ctx.lineTo(x + dx, bottom + dy);
-      ctx.strokeStyle = `rgba(201,243,255,${0.43 * alpha})`; ctx.stroke();
+      ctx.strokeStyle = `rgba(201,229,217,${0.31 * alpha})`; ctx.stroke();
       ctx.restore();
     }
   }
