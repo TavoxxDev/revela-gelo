@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#d8b579">
   <meta name="description" content="Escolha uma foto e revele a surpresa derretendo o gelo — tudo no seu dispositivo.">
   <title>Gelo Revela — derreta a surpresa</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script src="ice3d.js?v=4" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
   <script type="module" src="torch3d.js?v=4"></script>
 </head>
 <body>
@@ -29,6 +29,7 @@
       <section class="workspace" aria-label="Revelador de fotos">
         <div class="workbar">
           <div class="workbar-label"><span class="tiny-spark" aria-hidden="true">✳</span> CÂMARA DE GELO <span class="live-indicator"><i></i> PRONTA</span></div>
+          <button class="text-button sound-button" id="soundButton" type="button" aria-pressed="true" aria-label="Desativar sons do maçarico">Som ligado</button>
           <button class="text-button" id="resetButton" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 8a6 6 0 1 1-.1 4M4 4.8V8h3.2"/></svg> Reiniciar</button>
         </div>
         <div class="stage" id="stage" aria-label="Área de revelação">

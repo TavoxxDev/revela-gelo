@@ -25,6 +25,7 @@ button{font:inherit;color:inherit}
 .workbar-label{display:none}
 .text-button,.secondary-button,.primary-button,.complete-card button{border:1px solid rgba(101,73,44,.22);border-radius:13px;background:linear-gradient(180deg,#fff8e9,#ead8ba);color:#4c3928;box-shadow:0 4px 10px rgba(73,48,26,.19),inset 0 1px rgba(255,255,255,.95);transition:transform .16s,box-shadow .16s,filter .16s;cursor:pointer}
 .text-button{font-size:12px;font-weight:680;display:flex;align-items:center;gap:7px;padding:10px 16px;min-height:38px}
+.sound-button{white-space:nowrap}
 .text-button svg,.secondary-button svg,.primary-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .text-button:not(:disabled):hover,.secondary-button:hover,.primary-button:hover,.complete-card button:hover{transform:translateY(-1px);box-shadow:0 6px 13px rgba(78,51,29,.24),inset 0 1px rgba(255,255,255,.95)}
 .text-button:disabled{opacity:.60;cursor:not-allowed}

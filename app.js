@@ -11,6 +11,107 @@
   let objectUrl = '', bounds = null, painting = false, lastPoint = null, toastTimer = 0;
   let baseAlpha = 255, completed = false, lastSparkAt = 0, lastMeasureAt = 0, lastDropAt = -Infinity;
   let iceVolume = null, iceVolumeUnavailable = false;
+  const soundButton = $('soundButton');
+  let audioContext = null, audioMaster = null, audioUnavailable = false;
+  let lastSoundAt = -Infinity;
+  const activeAudioSources = new Set();
+  function readSoundPreference() {
+    try { return localStorage.getItem('gelo-revela-sound') !== 'off'; }
+    catch (_) { return true; }
+  }
+  let soundEnabled = readSoundPreference();
+  function updateSoundButton() {
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+    soundButton.setAttribute('aria-label', soundEnabled ? 'Desativar sons do maçarico' : 'Ativar sons do maçarico');
+    soundButton.textContent = soundEnabled ? 'Som ligado' : 'Som desligado';
+  }
+  function getAudioContext() {
+    if (audioUnavailable || document.hidden || !soundEnabled) return null;
+    try {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) { audioUnavailable = true; return null; }
+        audioContext = new AudioContextClass();
+        audioMaster = audioContext.createGain();
+        audioMaster.gain.value = 0;
+        audioMaster.connect(audioContext.destination);
+      }
+      if (audioContext.state === 'suspended') {
+        const resumeResult = audioContext.resume();
+        if (resumeResult && typeof resumeResult.catch === 'function') resumeResult.catch(() => {});
+      }
+      return audioContext;
+    } catch (_) {
+      audioUnavailable = true;
+      return null;
+    }
+  }
+  function trackAudioSource(source) {
+    activeAudioSources.add(source);
+    source.onended = () => activeAudioSources.delete(source);
+  }
+  function playMeltSound() {
+    if (!soundEnabled || document.hidden) return;
+    const now = performance.now();
+    if (now - lastSoundAt < 165) return;
+    const audio = getAudioContext();
+    if (!audio || !audioMaster) return;
+    lastSoundAt = now;
+    try {
+      const start = audio.currentTime + .008;
+      audioMaster.gain.cancelScheduledValues(audio.currentTime);
+      audioMaster.gain.setTargetAtTime(.34, audio.currentTime, .012);
+      const addTone = (frequency, peak, duration, type) => {
+        const oscillator = audio.createOscillator(), envelope = audio.createGain();
+        oscillator.type = type; oscillator.frequency.value = frequency;
+        envelope.gain.setValueAtTime(.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(peak, start + .004);
+        envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(envelope); envelope.connect(audioMaster);
+        trackAudioSource(oscillator); oscillator.start(start); oscillator.stop(start + duration + .008);
+      };
+      // Estalo cristalino, um sopro áspero curto e um toque grave bem discreto.
+      addTone(1750 + Math.random() * 720, .052, .038, 'sine');
+      addTone(2550 + Math.random() * 520, .018, .027, 'triangle');
+      addTone(285 + Math.random() * 115, .026, .052, 'sine');
+      const sampleCount = Math.max(1, Math.floor(audio.sampleRate * .042));
+      const noiseBuffer = audio.createBuffer(1, sampleCount, audio.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+      const noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), noiseGain = audio.createGain();
+      noise.buffer = noiseBuffer; filter.type = 'highpass'; filter.frequency.value = 1450 + Math.random() * 400;
+      noiseGain.gain.setValueAtTime(.0001, start);
+      noiseGain.gain.exponentialRampToValueAtTime(.022, start + .004);
+      noiseGain.gain.exponentialRampToValueAtTime(.0001, start + .036);
+      noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioMaster);
+      trackAudioSource(noise); noise.start(start); noise.stop(start + .044);
+    } catch (_) {
+      // Áudio é opcional: falha de Web Audio nunca interrompe a revelação.
+    }
+  }
+  function silenceAudio() {
+    lastSoundAt = -Infinity;
+    if (audioContext && audioMaster) {
+      try {
+        const now = audioContext.currentTime;
+        audioMaster.gain.cancelScheduledValues(now);
+        audioMaster.gain.setValueAtTime(0, now);
+        activeAudioSources.forEach((source) => { try { source.stop(now); } catch (_) {} });
+        activeAudioSources.clear();
+      } catch (_) { /* O contexto pode já ter sido encerrado pelo navegador. */ }
+    }
+  }
+  function saveSoundPreference() {
+    try { localStorage.setItem('gelo-revela-sound', soundEnabled ? 'on' : 'off'); }
+    catch (_) { /* A preferência continua valendo nesta sessão. */ }
+  }
+  function setSoundEnabled(enabled) {
+    soundEnabled = Boolean(enabled);
+    updateSoundButton(); saveSoundPreference();
+    if (soundEnabled) getAudioContext(); else silenceAudio();
+  }
+  updateSoundButton();
+  soundButton.addEventListener('click', () => setSoundEnabled(!soundEnabled));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function clearDrops() {
     stage.querySelectorAll('.water-drop').forEach((drop) => drop.remove());
@@ -158,6 +259,8 @@
     ctx.restore();
   }
   function resetIce() {
+    silenceAudio();
+    painting = false; lastPoint = null; hideFlame();
     if (!bounds) return;
     clearDrops();
     completed = false; completeCard.hidden = true; drawIce(); baseAlpha = measureMeanAlpha();
@@ -221,7 +324,7 @@
   }
   function hideFlame() { stage.classList.remove('is-active', 'is-burning'); }
   function melt(point) {
-    if (!bounds || !insidePhoto(point) || completed) return;
+    if (document.hidden || !bounds || !insidePhoto(point) || completed) return;
     const radius = Math.max(21, Math.min(39, bounds.width * .065));
     ctx.save(); ctx.globalCompositeOperation = 'destination-out';
     const gradient = ctx.createRadialGradient(point.x, point.y, radius * .12, point.x, point.y, radius);
@@ -231,6 +334,7 @@
     if (now - lastSparkAt > 90) { makeSpark(point); lastSparkAt = now; }
     if (now - lastDropAt > 140) { makeWaterDrop(point); lastDropAt = now; }
     if (now - lastMeasureAt > 140) { measureProgress(); lastMeasureAt = now; }
+    playMeltSound();
   }
   function makeWaterDrop(point) {
     if (document.hidden || reducedMotion.matches || stage.querySelectorAll('.water-drop').length >= 14) return;
@@ -296,5 +400,19 @@
   });
   window.addEventListener('resize', () => { if (!photo.hidden) requestAnimationFrame(resizeCanvas); }, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (!photo.hidden) requestAnimationFrame(resizeCanvas); }).observe(stage);
-  window.addEventListener('pagehide', () => { if (objectUrl) URL.revokeObjectURL(objectUrl); });
+  window.addEventListener('pagehide', () => {
+    silenceAudio();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      painting = false; lastPoint = null; hideFlame(); silenceAudio();
+      if (audioContext && audioContext.state === 'running') {
+        try {
+          const result = audioContext.suspend();
+          if (result && typeof result.catch === 'function') result.catch(() => {});
+        } catch (_) { /* A suspensão indisponível não afeta a interface. */ }
+      }
+    }
+  });
 })();
