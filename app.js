@@ -112,7 +112,37 @@
       }
       ctx.strokeStyle = `rgba(247,254,255,${.12 + rand() * .22})`; ctx.lineWidth = .45 + rand() * .65; ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(239,252,255,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, Math.max(0, w - 1), Math.max(0, h - 1));
+    // Facetas, bolhas e cristais ficam na mesma camada que derrete.
+    for (let i = 0; i < 18; i++) {
+      const px = x + rand() * w, py = y + rand() * h;
+      const s = Math.min(w, h) * (.045 + rand() * .12);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + s * 1.3, py - s * .35);
+      ctx.lineTo(px + s * .65, py + s * .55); ctx.closePath();
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(32,118,162,.05)'; ctx.fill();
+    }
+    const bubbles = Math.min(65, Math.max(20, Math.round(w * h / 8000)));
+    for (let i = 0; i < bubbles; i++) {
+      const px = x + rand() * w, py = y + rand() * h, r = 1 + rand() * 4;
+      ctx.beginPath(); ctx.ellipse(px, py, r * .72, r, .2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(232,251,255,.12)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(245,255,255,.36)'; ctx.lineWidth = .7; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px - r * .18, py - r * .4, Math.max(.35, r * .14), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fill();
+    }
+    for (let i = 0; i < 18; i++) {
+      const px = x + rand() * w, py = y + rand() * h, size = 3 + rand() * 7;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(rand() * Math.PI);
+      ctx.strokeStyle = 'rgba(239,253,255,.35)'; ctx.lineWidth = .7;
+      for (let ray = 0; ray < 6; ray++) {
+        ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -size);
+        ctx.moveTo(0, -size * .65); ctx.lineTo(-size * .2, -size * .8);
+        ctx.moveTo(0, -size * .65); ctx.lineTo(size * .2, -size * .8); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const edge = Math.min(14, w * .035, h * .035);
+    ctx.strokeStyle = 'rgba(29,102,142,.16)'; ctx.lineWidth = edge; ctx.strokeRect(x + edge / 2, y + edge / 2, Math.max(0, w - edge), Math.max(0, h - edge));
+    ctx.strokeStyle = 'rgba(242,254,255,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
     ctx.restore();
   }
   function resetIce() {

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#d8b579">
   <meta name="description" content="Escolha uma foto e revele a surpresa derretendo o gelo — tudo no seu dispositivo.">
   <title>Gelo Revela — derreta a surpresa</title>
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -39,7 +39,28 @@
           </div>
           <img class="photo" id="photo" alt="Sua foto, coberta por gelo" draggable="false" hidden>
           <canvas class="ice-layer" id="iceLayer" aria-label="Camada de gelo. Toque ou arraste para derreter; use Espaço ou Enter para aquecer o centro." tabindex="0" hidden></canvas>
-          <div class="flame" id="flame" aria-hidden="true"><span class="flame-core"></span></div>
+          <div class="flame" id="flame" aria-hidden="true">
+            <svg viewBox="0 0 180 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="metal" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f8faf5"/><stop offset=".3" stop-color="#9ea9a5"/><stop offset=".65" stop-color="#e5e9e1"/><stop offset="1" stop-color="#69746e"/></linearGradient>
+                <linearGradient id="grip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ea9367"/><stop offset=".48" stop-color="#bd543d"/><stop offset="1" stop-color="#71382f"/></linearGradient>
+                <linearGradient id="jet" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#e9ffff"/><stop offset=".28" stop-color="#6bdcff"/><stop offset=".66" stop-color="#568cff" stop-opacity=".72"/><stop offset="1" stop-color="#83dfff" stop-opacity="0"/></linearGradient>
+              </defs>
+              <g class="torch-jet"><path d="M55 73 Q44 88 12 109 Q38 79 48 65Z" fill="url(#jet)"/><path d="M53 71 Q40 88 27 98 Q41 82 49 68Z" fill="#e9ffff" opacity=".94"/></g>
+              <g stroke-linejoin="round">
+                <path d="M88 46 Q102 42 112 51 L153 94 Q160 101 154 108 L146 115 Q141 119 135 113 L92 77 Q82 68 80 56Z" fill="url(#grip)" stroke="#683a31" stroke-width="2"/>
+                <path d="M102 58 142 98 M96 64l38 39 M91 71l36 38" fill="none" stroke="#f5b189" stroke-opacity=".43" stroke-width="2"/>
+                <path d="M84 45 Q91 39 99 45 L106 52 91 69 80 61Z" fill="#414c47" stroke="#2a3632" stroke-width="2"/>
+                <path d="M85 47 58 69 51 61 73 34 Q79 31 85 36Z" fill="url(#metal)" stroke="#53645f" stroke-width="2"/>
+                <path d="M59 56 65 62 M64 50 70 56 M69 44 75 50" stroke="#6b7c76" stroke-width="1.4"/>
+                <path d="M52 58 61 68 55 75 46 65Z" fill="#717f79" stroke="#44544e" stroke-width="1.5"/>
+                <ellipse cx="76" cy="35" rx="8" ry="5" fill="#e4ac6a" stroke="#825d40" stroke-width="1.5"/>
+                <path d="M73 34h6M76 31v6" stroke="#8b6749" stroke-width="1.2"/>
+                <path d="M91 69q-5 10 6 15l6 2" fill="none" stroke="#303b37" stroke-width="3"/>
+                <circle cx="100" cy="55" r="3" fill="#efd0a7"/>
+              </g>
+            </svg>
+          </div>
           <div class="stage-badge" id="stageBadge" hidden><span></span> GELO INTACTO</div>
           <div class="complete-card" id="completeCard" hidden><span class="complete-star">✦</span><div><strong>Foto revelada!</strong><small>Surpresa descoberta.</small></div><button id="completeReset" type="button" aria-label="Reiniciar revelação">↻</button></div>
           <div class="stage-grain" aria-hidden="true"></div>

@@ -102,3 +102,14 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #754
 .stage:before{box-shadow:inset 0 3px 9px rgba(255,255,231,.65),inset 0 -9px 18px rgba(77,89,67,.15)}
 .stage:after{box-shadow:inset 0 0 0 3px rgba(91,93,67,.10),inset 0 0 27px rgba(72,79,58,.17),inset 0 7px 15px rgba(255,255,222,.55)}
 @media(max-width:700px){.progress-row{width:min(300px,calc(100% - 26px));grid-template-columns:auto minmax(34px,1fr)}.below-controls{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 49px)}}
+
+/* Maçarico vetorial, com a ponta alinhada ao toque. */
+.flame{width:180px;height:140px;transform:translate(-12px,-109px);filter:drop-shadow(0 7px 5px rgba(37,49,43,.32));transition:opacity .1s}
+.flame:before,.flame:after{display:none}
+.flame svg{display:block;width:100%;height:100%;overflow:visible}
+.torch-jet{opacity:0;transform-origin:53px 70px}
+.stage.is-burning .torch-jet{opacity:1;animation:jet-flicker .14s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #75cfff)}
+.stage.is-burning .flame{filter:drop-shadow(0 7px 5px rgba(37,49,43,.32))}
+@keyframes jet-flicker{from{opacity:.78;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+@media(max-width:700px){.flame{width:144px;height:112px;transform:translate(-9.6px,-87.2px)}}
+@media(prefers-reduced-motion:reduce){.torch-jet{animation:none!important}}
