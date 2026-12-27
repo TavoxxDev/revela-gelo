@@ -116,3 +116,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #754
 
 /* Uma pequena margem deixa visíveis as laterais do bloco. */
 .photo{inset:6%;width:88%;height:88%}
+
+/* Gotinhas decorativas acompanham o gelo derretido sem interferir no toque. */
+.water-drop{position:absolute;z-index:4;width:var(--drop-size);height:calc(var(--drop-size) * 1.35);border-radius:55% 55% 65% 65%;pointer-events:none;background:radial-gradient(ellipse at 35% 24%,rgba(255,255,255,.98) 0 10%,rgba(214,247,255,.83) 23%,rgba(108,193,219,.67) 68%,rgba(66,147,184,.54) 100%);border:1px solid rgba(239,254,255,.7);box-shadow:0 1px 3px rgba(30,100,129,.35),inset -1px -2px 3px rgba(54,132,169,.3);animation:water-fall var(--drop-duration) ease-in forwards;will-change:transform,opacity}
+@keyframes water-fall{0%{opacity:0;transform:translate(-50%,-30%) scale(.65)}12%{opacity:.95}75%{opacity:.88}100%{opacity:0;transform:translate(calc(-50% + var(--drop-drift)),var(--drop-fall)) scale(.72,1.15)}}

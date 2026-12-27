@@ -9,8 +9,13 @@
   const completeCard = $('completeCard'), errorMessage = $('errorMessage'), toast = $('toast');
   const MAX_BYTES = 20 * 1024 * 1024, REVEAL_AT = 96;
   let objectUrl = '', bounds = null, painting = false, lastPoint = null, toastTimer = 0;
-  let baseAlpha = 255, completed = false, lastSparkAt = 0, lastMeasureAt = 0;
+  let baseAlpha = 255, completed = false, lastSparkAt = 0, lastMeasureAt = 0, lastDropAt = -Infinity;
   let iceVolume = null, iceVolumeUnavailable = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function clearDrops() {
+    stage.querySelectorAll('.water-drop').forEach((drop) => drop.remove());
+    lastDropAt = -Infinity;
+  }
 
   function openPicker() { fileInput.click(); }
   chooseButton.addEventListener('click', openPicker);
@@ -40,6 +45,7 @@
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = nextUrl;
       bounds = null; // Uma foto nova começa com gelo intacto.
+      clearDrops();
       photo.hidden = false;
       photo.onload = () => requestAnimationFrame(resizeCanvas);
       photo.src = objectUrl;
@@ -153,6 +159,7 @@
   }
   function resetIce() {
     if (!bounds) return;
+    clearDrops();
     completed = false; completeCard.hidden = true; drawIce(); baseAlpha = measureMeanAlpha();
     stage.classList.remove('is-burning'); stageBadge.innerHTML = '<span></span> GELO INTACTO'; stageBadge.hidden = false;
     setProgress(0); announce('Gelo refeito. A surpresa está escondida de novo.');
@@ -222,7 +229,24 @@
     ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(point.x, point.y, radius, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     const now = performance.now();
     if (now - lastSparkAt > 90) { makeSpark(point); lastSparkAt = now; }
+    if (now - lastDropAt > 140) { makeWaterDrop(point); lastDropAt = now; }
     if (now - lastMeasureAt > 140) { measureProgress(); lastMeasureAt = now; }
+  }
+  function makeWaterDrop(point) {
+    if (document.hidden || reducedMotion.matches || stage.querySelectorAll('.water-drop').length >= 14) return;
+    const drop = document.createElement('span');
+    drop.className = 'water-drop';
+    drop.setAttribute('aria-hidden', 'true');
+    const size = 5 + Math.random() * 5;
+    const fall = Math.min(65 + Math.random() * 80, Math.max(12, bounds.cssHeight - point.y - size));
+    drop.style.left = `${point.x + (Math.random() - .5) * 18}px`;
+    drop.style.top = `${point.y + 6}px`;
+    drop.style.setProperty('--drop-size', `${size}px`);
+    drop.style.setProperty('--drop-fall', `${fall}px`);
+    drop.style.setProperty('--drop-drift', `${(Math.random() - .5) * 12}px`);
+    drop.style.setProperty('--drop-duration', `${850 + Math.random() * 500}ms`);
+    stage.appendChild(drop);
+    drop.addEventListener('animationend', () => drop.remove(), { once: true });
   }
   function makeSpark(point) {
     if (document.hidden) return;
