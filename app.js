@@ -10,6 +10,7 @@
   const MAX_BYTES = 20 * 1024 * 1024, REVEAL_AT = 96;
   let objectUrl = '', bounds = null, painting = false, lastPoint = null, toastTimer = 0;
   let baseAlpha = 255, completed = false, lastSparkAt = 0, lastMeasureAt = 0;
+  let iceVolume = null, iceVolumeUnavailable = false;
 
   function openPicker() { fileInput.click(); }
   chooseButton.addEventListener('click', openPicker);
@@ -66,9 +67,14 @@
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     canvas.style.width = `${rect.width}px`; canvas.style.height = `${rect.height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const scale = Math.min(rect.width / photo.naturalWidth, rect.height / photo.naturalHeight);
+    // Reserva espaço ao redor da foto para o volume do bloco de gelo.
+    const scale = Math.min(rect.width * .88 / photo.naturalWidth, rect.height * .88 / photo.naturalHeight);
     const width = photo.naturalWidth * scale, height = photo.naturalHeight * scale;
     bounds = { x: (rect.width - width) / 2, y: (rect.height - height) / 2, width, height, cssWidth: rect.width, cssHeight: rect.height, dpr };
+    if (!iceVolume && !iceVolumeUnavailable && window.Ice3D) {
+      try { iceVolume = window.Ice3D.init({ stage, iceLayer: canvas, getBounds: () => bounds }); }
+      catch (_) { iceVolumeUnavailable = true; }
+    }
     drawIce();
     baseAlpha = measureMeanAlpha();
     if (savedIce) {
@@ -176,6 +182,10 @@
   }
   function setProgress(value) {
     const pct = Math.max(0, Math.min(100, Math.round(value)));
+    if (iceVolume) {
+      try { iceVolume.update(pct); }
+      catch (_) { iceVolume.destroy(); iceVolume = null; iceVolumeUnavailable = true; }
+    }
     progressText.textContent = `${pct}%`; progressFill.style.width = `${pct}%`;
     progressBar.setAttribute('aria-valuenow', String(pct));
     if (pct === 0) progressCaption.textContent = 'O gelo está inteirinho.';

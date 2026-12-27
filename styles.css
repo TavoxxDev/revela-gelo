@@ -113,3 +113,6 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #754
 @keyframes jet-flicker{from{opacity:.78;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
 @media(max-width:700px){.flame{width:144px;height:112px;transform:translate(-9.6px,-87.2px)}}
 @media(prefers-reduced-motion:reduce){.torch-jet{animation:none!important}}
+
+/* Uma pequena margem deixa visíveis as laterais do bloco. */
+.photo{inset:6%;width:88%;height:88%}
