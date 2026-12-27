@@ -38,6 +38,7 @@
       }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = nextUrl;
+      bounds = null; // Uma foto nova começa com gelo intacto.
       photo.hidden = false;
       photo.onload = () => requestAnimationFrame(resizeCanvas);
       photo.src = objectUrl;

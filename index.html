@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b98552">
+  <meta name="theme-color" content="#d8b579">
   <meta name="description" content="Escolha uma foto e revele a surpresa derretendo o gelo — tudo no seu dispositivo.">
   <title>Gelo Revela — derreta a surpresa</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -38,7 +38,7 @@
             <span class="file-hint">JPG, PNG, GIF ou WebP · até 20 MB</span>
           </div>
           <img class="photo" id="photo" alt="Sua foto, coberta por gelo" draggable="false" hidden>
-          <canvas class="ice-layer" id="iceLayer" aria-label="Camada de gelo. Toque ou arraste para derreter." hidden></canvas>
+          <canvas class="ice-layer" id="iceLayer" aria-label="Camada de gelo. Toque ou arraste para derreter; use Espaço ou Enter para aquecer o centro." tabindex="0" hidden></canvas>
           <div class="flame" id="flame" aria-hidden="true"><span class="flame-core"></span></div>
           <div class="stage-badge" id="stageBadge" hidden><span></span> GELO INTACTO</div>
           <div class="complete-card" id="completeCard" hidden><span class="complete-star">✦</span><div><strong>Foto revelada!</strong><small>Surpresa descoberta.</small></div><button id="completeReset" type="button" aria-label="Reiniciar revelação">↻</button></div>
